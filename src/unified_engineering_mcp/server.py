@@ -2,6 +2,8 @@ from mcp.server.fastmcp import FastMCP
 
 from unified_engineering_mcp.config import settings
 
+from unified_engineering_mcp.tools.repository import analyze_repository
+
 mcp = FastMCP(name=settings.app_name)
 
 @mcp.tool()
@@ -44,6 +46,14 @@ def server_info() -> dict[str, str]:
         "environment": settings.app_environment,
         "status": "running",
     }
+
+@mcp.tool()
+def repository_analysis(repo_path: str) -> dict:
+    """
+    Analyze a repository's structure, languages,
+    and configuration files.
+    """
+    return analyze_repository(repo_path)
 
 if __name__ == "__main__":
     #Default transport: stdio.
