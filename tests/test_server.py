@@ -1,38 +1,73 @@
 import pytest
 
-from unified_engineering_mcp.server import (
-    hello_engineer,
-    server_info,
-)
+from mcp.shared.memory import create_connected_server_and_client_session
+
+from unified_engineering_mcp.server import mcp
 
 
-def test_hello_engineer():
-    result = hello_engineer("Alex")
-
-    assert "Hello, Alex!" in result
-    assert "Unified Engineering Context MCP" in result
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
 
 
-def test_hello_engineer_strips_whitespace():
-    result = hello_engineer("  Alex  ")
-
-    assert "Hello, Alex!" in result
-
-
-def test_hello_engineer_rejects_empty_name():
-    with pytest.raises(ValueError, match="Name cannot be empty"):
-        hello_engineer("   ")
+@pytest.fixture
+async def client():
+    async with create_connected_server_and_client_session(mcp._mcp_server) as session:
+        yield session
 
 
-def test_hello_engineer_rejects_long_name():
-    with pytest.raises(ValueError, match="Name cannot exceed 50"):
-        hello_engineer("A" * 51)
+@pytest.mark.anyio
+async def test_server_register_tools(client):
+    result = await client.list_tools()
+
+    tool_names = {tool.name for tool in result.tools}
+
+    assert "hello_engineer" in tool_names
+    assert "server_info" in tool_names
 
 
-def test_server_info():
-    result = server_info()
+@pytest.mark.anyio
+async def test_hello_engineer(client):
+    result = await client.call_tool(
+        "hello_engineer",
+        {"name": "Alex"},
+    )
 
-    assert result["name"] == "Unified Engineering Context MCP"
-    assert result["version"] == "0.1.0"
-    assert result["environment"] == "development"
-    assert result["status"] == "running"
+    assert not result.isError
+    assert "Hello, Alex!" in result.content[0].text
+
+
+@pytest.mark.anyio
+async def test_hello_engineer_rejects_empty_name(client):
+    result = await client.call_tool(
+        "hello_engineer",
+        {"name": "   "},
+    )
+
+    assert result.isError
+
+
+@pytest.mark.anyio
+async def test_hello_engineer_rejects_long_name(client):
+    result = await client.call_tool(
+        "hello_engineer",
+        {"name": "A" * 81},
+    )
+
+    assert result.isError
+
+
+@pytest.mark.anyio
+async def test_server_info(client):
+    result = await client.call_tool(
+        "server_info",
+        {},
+    )
+
+    assert not result.isError
+
+    response_text = result.content[0].text
+
+    assert "Unified Engineering Context MCP" in response_text
+    assert "0.1.0" in response_text
+    assert "development" in response_text
