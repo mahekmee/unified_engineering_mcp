@@ -1,67 +1,38 @@
 import pytest
 
-from mcp import Client
-
-from unified_engineering_mcp.server import mcp
-
-@pytest.fixture
-def anio_backend():
-    return "asyncio"
-
-@pytest.fixture
-async def Client():
-    async with Client(mcp, raise_exception=True) as test_client:
-       yield test_client
+from unified_engineering_mcp.server import (
+    hello_engineer,
+    server_info,
+)
 
 
-@pytest.mark.anyio
-async def test_server_register_tools(client):
-    tools = await client.list_tools()
+def test_hello_engineer():
+    result = hello_engineer("Alex")
 
-    tool_names = {tool.name for tool in tools}
-
-    assert "hello_engineer" in tool_names
-    assert "server_info" in tool_names
+    assert "Hello, Alex!" in result
+    assert "Unified Engineering Context MCP" in result
 
 
-@pytest.mark.anyio
-async def test_hello_engineer(client):
-    result = await client.call_tool(
-        "hello_engineer",
-        {"name": "Alex"},
-    )
+def test_hello_engineer_strips_whitespace():
+    result = hello_engineer("  Alex  ")
 
-    assert not result.is_error
-    assert "Hello, Alex!" in result.content[0].text
+    assert "Hello, Alex!" in result
 
-@pytest.mark.anyio
-async def test_hello_engineer_rejects_empty_name(client):
-    result = await client.call_tool(
-        "hello_engineer",
-        {"name": "   "},
-    )
 
-    assert result.is_error
-    
-@pytest.mark.anyio
-async def test_hello_engineer_rejects_long_name(client):
-    result = await client.call_tool(
-        "hello_engineer",
-        {"name": "A" * 81},
-    )
+def test_hello_engineer_rejects_empty_name():
+    with pytest.raises(ValueError, match="Name cannot be empty"):
+        hello_engineer("   ")
 
-    assert result.is_error
 
-@pytest.mark.anyio
-async def test_server_info(client):
-    result = await client.call_tool(
-        "server_info",
-        {},
-    )
+def test_hello_engineer_rejects_long_name():
+    with pytest.raises(ValueError, match="Name cannot exceed 50"):
+        hello_engineer("A" * 51)
 
-assert not result.is_error
 
-response_text = result.content[0].text
+def test_server_info():
+    result = server_info()
 
-assert "unified Engineering Context MCP" in response_text
-assert "0.1.0" in response_text
+    assert result["name"] == "Unified Engineering Context MCP"
+    assert result["version"] == "0.1.0"
+    assert result["environment"] == "development"
+    assert result["status"] == "running"
