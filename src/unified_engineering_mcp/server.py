@@ -1,12 +1,8 @@
-from mcp.server import MCPServer
+from mcp.server.fastmcp import FastMCP
 
 from unified_engineering_mcp.config import settings
 
-mcp = MCPServer(
-    name=settings.app_name,
-    version=settings.app_version,
-    environment=settings.app_environment,
-)
+mcp = FastMCP(name=settings.app_name)
 
 @mcp.tool()
 def hello_engineer(name: str) -> str:
