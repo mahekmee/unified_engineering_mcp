@@ -8,6 +8,10 @@ from unified_engineering_mcp.tools.git_analysis import (
     analyze_git_repository,
 )
 
+from unified_engineering_mcp.tools.code_analysis import (
+    analyze_python_repository,
+)
+
 mcp = FastMCP(name=settings.app_name)
 
 @mcp.tool()
@@ -66,6 +70,14 @@ def git_repository_analysis(repo_path: str) -> dict:
     and frequently modified files.
     """
     return analyze_git_repository(repo_path)
+
+@mcp.tool()
+def code_repository_analysis(repo_path: str) -> dict:
+    """
+    Analyze Python source code, functions, classes,
+    imports, async functions and entry points.
+    """
+    return analyze_python_repository(repo_path)
 
 if __name__ == "__main__":
     #Default transport: stdio.
