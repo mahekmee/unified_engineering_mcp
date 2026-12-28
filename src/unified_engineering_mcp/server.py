@@ -4,6 +4,10 @@ from unified_engineering_mcp.config import settings
 
 from unified_engineering_mcp.tools.repository import analyze_repository
 
+from unified_engineering_mcp.tools.git_analysis import (
+    analyze_git_repository,
+)
+
 mcp = FastMCP(name=settings.app_name)
 
 @mcp.tool()
@@ -54,6 +58,14 @@ def repository_analysis(repo_path: str) -> dict:
     and configuration files.
     """
     return analyze_repository(repo_path)
+
+@mcp.tool()
+def git_repository_analysis(repo_path: str) -> dict:
+    """
+    Analyze Git history, contributors, branches,
+    and frequently modified files.
+    """
+    return analyze_git_repository(repo_path)
 
 if __name__ == "__main__":
     #Default transport: stdio.
