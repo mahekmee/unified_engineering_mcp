@@ -22,6 +22,7 @@ async def test_server_register_tools():
         assert "server_info" in tool_names
         assert "code_repository_analysis" in tool_names
         assert "documentation_repository_analysis" in tool_names
+        assert "engineering_context" in tool_names
 
 
 @pytest.mark.anyio
@@ -81,3 +82,23 @@ async def test_server_info():
         assert "Unified Engineering Context MCP" in response_text
         assert "0.1.0" in response_text
         assert "development" in response_text
+
+@pytest.mark.anyio
+async def test_engineering_context_tool(tmp_path):
+    async with create_connected_server_and_client_session(
+        mcp._mcp_server
+    ) as client:
+
+        result = await client.call_tool(
+            "engineering_context",
+            {"repo_path": str(tmp_path)},
+        )
+
+        assert not result.isError
+
+        response_text = result.content[0].text
+
+        assert "overall_status" in response_text
+        assert "repository" in response_text
+        assert "documentation" in response_text
+        
