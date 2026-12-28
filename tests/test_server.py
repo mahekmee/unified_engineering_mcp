@@ -21,6 +21,7 @@ async def test_server_register_tools():
         assert "hello_engineer" in tool_names
         assert "server_info" in tool_names
         assert "code_repository_analysis" in tool_names
+        assert "documentation_repository_analysis" in tool_names
 
 
 @pytest.mark.anyio

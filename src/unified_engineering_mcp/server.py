@@ -12,6 +12,10 @@ from unified_engineering_mcp.tools.code_analysis import (
     analyze_python_repository,
 )
 
+from unified_engineering_mcp.tools.documentation_analysis import (
+    analyze_documentation,
+)
+
 mcp = FastMCP(name=settings.app_name)
 
 @mcp.tool()
@@ -78,6 +82,14 @@ def code_repository_analysis(repo_path: str) -> dict:
     imports, async functions and entry points.
     """
     return analyze_python_repository(repo_path)
+
+@mcp.tool()
+def documentation_repository_analysis(repo_path: str) -> dict:
+    """
+    Analyze repository documentation, Markdown files,
+    architecture documentation, and configuration files.
+    """
+    return analyze_documentation(repo_path)
 
 if __name__ == "__main__":
     #Default transport: stdio.
