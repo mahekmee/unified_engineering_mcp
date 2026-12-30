@@ -110,3 +110,58 @@ def test_engineering_context_preserves_source_data(monkeypatch):
         result["sources"]["repository"]["data"]
         == expected_data
     )
+
+
+def test_engineering_context_empty_analyzer_registry(monkeypatch):
+    monkeypatch.setattr(
+        context_service,
+        "ANALYZERS",
+        {},
+    )
+
+    result = context_service.get_engineering_context(
+        "D:/demo"
+    )
+
+    assert result["summary"]["total_sources"] == 0
+    assert result["summary"]["successful_sources"] == 0
+    assert result["summary"]["failed_sources"] == 0
+
+
+def test_engineering_context_preserves_multiple_source_data(monkeypatch):
+    expected_repository = {
+        "total_files": 10,
+        "languages": {".py": 5},
+    }
+
+    expected_git = {
+        "total_commits_analyzed": 5,
+        "branches": ["main"],
+    }
+
+    monkeypatch.setattr(
+        context_service,
+        "ANALYZERS",
+        {
+            "repository": lambda path: expected_repository,
+            "git": lambda path: expected_git,
+        },
+    )
+
+    result = context_service.get_engineering_context(
+        "D:/demo"
+    )
+
+    assert (
+        result["sources"]["repository"]["data"]
+        == expected_repository
+    )
+
+    assert (
+        result["sources"]["git"]["data"]
+        == expected_git
+    )
+
+    assert result["summary"]["successful_sources"] == 2
+    assert result["summary"]["failed_sources"] == 0
+

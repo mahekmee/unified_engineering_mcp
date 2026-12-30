@@ -20,6 +20,14 @@ from unified_engineering_mcp.application.context_service import (
     get_engineering_context,
 )
 
+from unified_engineering_mcp.application.insights_service import (
+    generate_engineering_insights,
+)
+
+from unified_engineering_mcp.application.insights_service import (
+    generate_engineering_insights,
+)
+
 mcp = FastMCP(name=settings.app_name)
 
 @mcp.tool()
@@ -102,6 +110,23 @@ def engineering_context(repo_path: str) -> dict:
     repository, Git, Python code and documentation analysis.
     """
     return get_engineering_context(repo_path)
+
+
+@mcp.tool()
+def engineering_insights(repo_path: str) -> dict:
+    """
+    Generate actionable engineering insights from aggregated
+    repository analysis.
+    """
+    return generate_engineering_insights(repo_path)
+
+@mcp.tool()
+def engineering_insights(repo_path: str) -> dict:
+    """
+    Generate actionable engineering insights from aggregated
+    repository analysis.
+    """
+    return generate_engineering_insights(repo_path)
 
 if __name__ == "__main__":
     #Default transport: stdio.

@@ -14,15 +14,23 @@ async def test_server_register_tools():
     async with create_connected_server_and_client_session(
         mcp._mcp_server
     ) as client:
+
         result = await client.list_tools()
 
         tool_names = {tool.name for tool in result.tools}
 
-        assert "hello_engineer" in tool_names
-        assert "server_info" in tool_names
-        assert "code_repository_analysis" in tool_names
-        assert "documentation_repository_analysis" in tool_names
-        assert "engineering_context" in tool_names
+        expected_tools = {
+            "hello_engineer",
+            "server_info",
+            "repository_analysis",
+            "git_repository_analysis",
+            "code_repository_analysis",
+            "documentation_repository_analysis",
+            "engineering_context",
+            "engineering_insights",
+        }
+
+        assert expected_tools.issubset(tool_names)
 
 
 @pytest.mark.anyio
@@ -101,4 +109,23 @@ async def test_engineering_context_tool(tmp_path):
         assert "overall_status" in response_text
         assert "repository" in response_text
         assert "documentation" in response_text
+
+@pytest.mark.anyio
+async def test_engineering_insights_tool(tmp_path):
+    async with create_connected_server_and_client_session(
+        mcp._mcp_server
+    ) as client:
+
+        result = await client.call_tool(
+            "engineering_insights",
+            {"repo_path": str(tmp_path)},
+        )
+
+        assert not result.isError
+
+        response_text = result.content[0].text
+
+        assert "overall_status" in response_text
+        assert "insights" in response_text
+        assert "metrics" in response_text
         
